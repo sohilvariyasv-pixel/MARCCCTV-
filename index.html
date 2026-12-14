@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MARC CCTV SECURITY & COMPUTER - Business Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #d97706;
+      --header-bg: #0f172a;
+      --bg-main: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-col: #e2e8f0;
+      --pdf-r: 15;
+      --pdf-g: 118;
+      --pdf-b: 110;
+    }
+    body.theme-indigo {
+      --primary: #4338ca;
+      --primary-dark: #3730a3;
+      --primary-light: #e0e7ff;
+      --accent: #e11d48;
+      --header-bg: #1e1b4b;
+      --bg-main: #f5f3ff;
+      --card-bg: #ffffff;
+      --text-main: #1e1b4b;
+      --text-muted: #64748b;
+      --border-col: #e2e8f0;
+      --pdf-r: 67;
+      --pdf-g: 56;
+      --pdf-b: 202;
+    }
+    body.theme-crimson {
+      --primary: #be123c;
+      --primary-dark: #9f1239;
+      --primary-light: #ffe4e6;
+      --accent: #0284c7;
+      --header-bg: #18181b;
+      --bg-main: #fafafa;
+      --card-bg: #ffffff;
+      --text-main: #18181b;
+      --text-muted: #71717a;
+      --border-col: #e4e4e7;
+      --pdf-r: 190;
+      --pdf-g: 18;
+      --pdf-b: 60;
+    }
+    body.theme-dark {
+      --primary: #06b6d4;
+      --primary-dark: #0891b2;
+      --primary-light: #164e63;
+      --accent: #f59e0b;
+      --header-bg: #020617;
+      --bg-main: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-col: #334155;
+      --pdf-r: 8;
+      --pdf-g: 145;
+      --pdf-b: 178;
+    }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.25s, color 0.25s;
+      padding-bottom: 85px;
+    }
+    .app-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-col);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+    .input-field {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border-col);
+      border-radius: 10px;
+      padding: 9px 12px;
+      width: 100%;
+      font-size: 14px;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
+    }
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .nav-btn.active .nav-icon-wrap {
+      background-color: var(--primary-light);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN / LOCK SCREEN -->
+  <div id="authOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);">
+    <div class="w-full max-w-md bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-6 text-center bg-slate-900 text-white">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-teal-600 flex items-center justify-center text-2xl shadow-lg">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h1 class="text-lg font-extrabold tracking-wide">MARC CCTV SECURITY & COMPUTER</h1>
+        <p class="text-xs text-slate-300 mt-1">Abhay Shopping Centre, Tinbatti, Jamnagar</p>
+      </div>
+
+      <!-- Auth Mode Tabs -->
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 text-sm font-semibold">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-3 text-teal-700 border-b-2 border-teal-700 bg-white">
+          <i class="fa-solid fa-right-to-bracket mr-1"></i> Login
+        </button>
+        <button id="tabSetupBtn" onclick="switchAuthTab('setup')" class="py-3 text-slate-500 hover:text-slate-800">
+          <i class="fa-solid fa-key mr-1"></i> Set ID / Pass
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">User ID</label>
+          <input type="text" id="loginUserId" required placeholder="Enter User ID" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:border-teal-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Enter Password" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:border-teal-600 outline-none" />
+        </div>
+        <p id="loginError" class="text-xs text-rose-600 font-semibold hidden"></p>
+        <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 rounded-xl shadow transition">
+          Unlock App <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+        <p class="text-[11px] text-center text-slate-400">Default ID: <b>marc</b> | Password: <b>1234</b></p>
+      </form>
+
+      <!-- Set / Change ID & Password Form -->
+      <form id="setupForm" onsubmit="handleSaveCredentials(event)" class="p-6 space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Current Password</label>
+          <input type="password" id="curPassword" required placeholder="Default is 1234" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:border-teal-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">New User ID</label>
+          <input type="text" id="newUserId" required placeholder="Set new User ID" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:border-teal-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">New Password</label>
+          <input type="password" id="newPassword" required placeholder="Set new Password" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:border-teal-600 outline-none" />
+        </div>
+        <p id="setupMsg" class="text-xs font-semibold hidden"></p>
+        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 rounded-xl shadow transition">
+          Save New ID & Password
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 text-white shadow-md" style="background-color: var(--header-bg);">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-white shadow" style="background-color: var(--primary);">
+          <i class="fa-solid fa-video"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-wide truncate">MARC CCTV & COMPUTER</h1>
+          <p class="text-[11px] text-slate-300 truncate">Tinbatti, Jamnagar • 9106577751</p>
+        </div>
+      </div>
+
+      <!-- Theme Switcher & Lock Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 bg-white/10 px-2 py-1 rounded-full">
+          <button onclick="setTheme('default')" title="Emerald Pro" class="w-4 h-4 rounded-full bg-teal-500 border border-white"></button>
+          <button onclick="setTheme('theme-indigo')" title="Royal Indigo" class="w-4 h-4 rounded-full bg-indigo-500 border border-white"></button>
+          <button onclick="setTheme('theme-crimson')" title="Crimson Tech" class="w-4 h-4 rounded-full bg-rose-600 border border-white"></button>
+          <button onclick="setTheme('theme-dark')" title="Dark Mode" class="w-4 h-4 rounded-full bg-slate-800 border border-cyan-400"></button>
+        </div>
+        <button onclick="openChangeCredModal()" title="Change ID/Password" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-key text-amber-400"></i>
+        </button>
+        <button onclick="lockApp()" title="Lock App" class="w-8 h-8 rounded-lg bg-rose-600/80 hover:bg-rose-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-3xl mx-auto px-3.5 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: QUOTATION ==================== -->
+    <section id="sec-quote" class="space-y-4">
+      <!-- Customer & Quote Info -->
+      <div class="app-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-base flex items-center gap-2">
+            <i class="fa-solid fa-file-invoice-dollar" style="color: var(--primary);"></i> New Quotation
+          </h2>
+          <span id="quoteNoBadge" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background-color: var(--primary-light); color: var(--primary);">QT-101</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold opacity-75">Customer Name *</label>
+            <input type="text" id="qCustName" placeholder="e.g. Rajeshbhai Patel" class="input-field mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold opacity-75">WhatsApp Mobile *</label>
+            <input type="tel" id="qCustPhone" placeholder="e.g. 9876543210" class="input-field mt-1" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-semibold opacity-75">Site Address / Project Note</label>
+            <input type="text" id="qCustAddr" placeholder="e.g. Park Colony, Jamnagar (4 Camera Setup)" class="input-field mt-1" />
+          </div>
+        </div>
+
+        <!-- GST Toggle Bar -->
+        <div class="pt-2 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-col);">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnWithoutGst" onclick="setGstMode(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+              Without GST (Estimate)
+            </button>
+            <button type="button" id="btnWithGst" onclick="setGstMode(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+              With GST
+            </button>
+          </div>
+          <div id="gstRateWrap" class="hidden flex items-center gap-1.5">
+            <span class="text-xs font-semibold">GST %:</span>
+            <input type="number" id="qGstRate" value="18" min="0" max="50" oninput="renderQuoteItems()" class="input-field !w-16 !py-1 text-center font-bold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="app-card p-3.5">
+        <p class="text-xs font-bold uppercase tracking-wider opacity-70 mb-2">Quick Add CCTV / IT Items</p>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="addPresetItem('2MP HD Dome Camera (UNV/CP Plus)', 1150)" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border-col);">+ 2MP Dome</button>
+          <button onclick="addPresetItem('2MP HD Bullet Outdoor Camera', 1250)" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border-col);">+ 2MP Bullet</button>
+          <button onclick="addPresetItem('4 Channel HD DVR (1080p)', 3200)" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border-col);">+ 4Ch DVR</button>
+          <button onclick="addPresetItem('8 Channel HD DVR (1080p)', 4800)" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border-col);">+ 8Ch DVR</button>
+          <button onclick="addPresetItem('1TB Surveillance Hard Disk', 3800)" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border-col);">+ 1TB HDD</button>
+          <button onclick="addPresetItem('4Ch / 8Ch Power Supply (SMPS)', 650)" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border-col);">+ SMPS</button>
+          <button onclick="addPresetItem('3+1 CCTV Copper Cable (90 Mtr)', 1450)" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border-col);">+ 90m Cable</button>
+          <button onclick="addPresetItem('BNC + DC Connector Set', 80)" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border-col);">+ BNC/DC</button>
+          <button onclick="addPresetItem('Camera Installation & Configuration', 400)" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border-col);">+ Installation</button>
+        </div>
+      </div>
+
+      <!-- Items List (Price x Qty = Total) -->
+      <div class="app-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">Quotation Items (Price × Qty = Total)</h3>
+          <button onclick="addEmptyItem()" class="btn-primary text-xs font-bold px-3 py-1.5 rounded-lg">
+            <i class="fa-solid fa-plus mr-1"></i> Add Item
+          </button>
+        </div>
+
+        <div id="quoteItemsContainer" class="space-y-2.5"></div>
+
+        <!-- Totals Box -->
+        <div class="pt-3 border-t space-y-1.5 text-sm" style="border-color: var(--border-col);">
+          <div class="flex justify-between opacity-80">
+            <span>Sub Total:</span>
+            <span id="qSubTotal" class="font-bold">₹0.00</span>
+          </div>
+          <div id="qGstRow" class="hidden flex justify-between text-amber-600 font-semibold">
+            <span id="qGstLabel">GST (18%):</span>
+            <span id="qGstAmount">₹0.00</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold pt-1 border-t" style="border-color: var(--border-col); color: var(--primary);">
+            <span>Grand Total:</span>
+            <span id="qGrandTotal">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
+          <button onclick="generateQuotePDF('download')" class="py-2.5 px-3 rounded-xl font-bold text-xs border flex items-center justify-center gap-1.5 hover:opacity-80" style="border-color: var(--primary); color: var(--primary);">
+            <i class="fa-solid fa-file-pdf"></i> Download PDF
+          </button>
+          <button onclick="generateQuotePDF('whatsapp')" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp PDF
+          </button>
+          <button onclick="saveQuoteRecord()" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl font-bold text-xs btn-primary flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-solid fa-floppy-disk"></i> Save Record
+          </button>
+        </div>
+      </div>
+
+      <!-- Saved Quotations History -->
+      <div class="app-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">Saved Quotations</h3>
+          <span id="savedQuotesCount" class="text-xs opacity-70">0 saved</span>
+        </div>
+        <div id="savedQuotesList" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: STOCK & SERIALS ==================== -->
+    <section id="sec-stock" class="hidden space-y-4">
+      <div class="app-card p-4 space-y-3">
+        <h2 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-boxes-stacked" style="color: var(--primary);"></i> Add Stock & Serial Number
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold opacity-75">Brand</label>
+            <select id="sBrand" class="input-field mt-1">
+              <option value="UNV">UNV</option>
+              <option value="Dahua">Dahua</option>
+              <option value="CP Plus">CP Plus</option>
+              <option value="Hikvision">Hikvision</option>
+              <option value="Prama">Prama</option>
+              <option value="Hi-Focus">Hi-Focus</option>
+              <option value="Laptop / IT">Laptop / Computer</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold opacity-75">Product / Model Name *</label>
+            <input type="text" id="sModel" placeholder="e.g. IPC2122LB-SF28" class="input-field mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold opacity-75">Serial Number (S/N) *</label>
+            <input type="text" id="sSerial" placeholder="e.g. 210235C3W8240112" class="input-field mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold opacity-75">Purchase / Sale Price (₹)</label>
+            <input type="number" id="sPrice" placeholder="e.g. 1250" class="input-field mt-1" />
+          </div>
+        </div>
+        <button onclick="addStockItem()" class="w-full btn-primary py-2.5 rounded-xl font-bold text-sm shadow">
+          <i class="fa-solid fa-plus mr-1"></i> Add to Inventory
+        </button>
+      </div>
+
+      <!-- Search & Filter Stock -->
+      <div class="app-card p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-bold text-sm">Inventory & Warranty Lookup (<span id="stockStats">0 In Stock</span>)</h3>
+          <input type="text" id="stockSearch" oninput="renderStock()" placeholder="Search serial no, model, customer..." class="input-field sm:!w-64 !py-1.5 text-xs" />
+        </div>
+        <div id="stockList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SERVICE MANAGEMENT ==================== -->
+    <section id="sec-service" class="hidden space-y-4">
+      <div class="app-card p-4 space-y-3">
+        <h2 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-screwdriver-wrench" style="color: var(--primary);"></i> New Service / Repair Ticket
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold opacity-75">Customer Name *</label>
+            <input type="text" id="srvName" placeholder="Customer Name" class="input-field mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold opacity-75">Mobile Number *</label>
+            <input type="tel" id="srvPhone" placeholder="10-digit mobile" class="input-field mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold opacity-75">Device / System Type</label>
+            <select id="srvType" class="input-field mt-1">
+              <option value="CCTV System">CCTV Camera / DVR</option>
+              <option value="Laptop / Desktop">Laptop / Desktop Repair</option>
+              <option value="Biometric / Attendance">Attendance Machine</option>
+              <option value="EPABX / Intercom">EPABX / Intercom</option>
+              <option value="UPS / Networking">UPS / Wi-Fi / Network</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold opacity-75">Est. Service Charge (₹)</label>
+            <input type="number" id="srvCharge" placeholder="e.g. 500" class="input-field mt-1" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-semibold opacity-75">Problem / Issue Description *</label>
+            <input type="text" id="srvIssue" placeholder="e.g. 2 cameras no video, SMPS replacement needed" class="input-field mt-1" />
+          </div>
+        </div>
+        <button onclick="addServiceTicket()" class="w-full btn-primary py-2.5 rounded-xl font-bold text-sm shadow">
+          <i class="fa-solid fa-ticket mr-1"></i> Create Service Ticket
+        </button>
+      </div>
+
+      <!-- Service Tickets List -->
+      <div class="app-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">Active & Completed Tickets</h3>
+          <select id="srvFilter" onchange="renderServices()" class="input-field !w-36 !py-1 text-xs">
+            <option value="ALL">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div id="serviceList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 border-t shadow-lg" style="background-color: var(--card-bg); border-color: var(--border-col);">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 py-1.5">
+      <button onclick="switchTab('quote')" id="nav-quote" class="nav-btn active flex flex-col items-center py-1 text-xs">
+        <div class="nav-icon-wrap px-4 py-1 rounded-full mb-0.5"><i class="fa-solid fa-file-invoice"></i></div>
+        <span>Quotation</span>
+      </button>
+      <button onclick="switchTab('stock')" id="nav-stock" class="nav-btn flex flex-col items-center py-1 text-xs opacity-75">
+        <div class="nav-icon-wrap px-4 py-1 rounded-full mb-0.5"><i class="fa-solid fa-boxes-stacked"></i></div>
+        <span>Stock & S/N</span>
+      </button>
+      <button onclick="switchTab('service')" id="nav-service" class="nav-btn flex flex-col items-center py-1 text-xs opacity-75">
+        <div class="nav-icon-wrap px-4 py-1 rounded-full mb-0.5"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        <span>Service</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEYS = {
+      AUTH: 'marc_app_auth_v1',
+      SESSION: 'marc_app_unlocked_v1',
+      THEME: 'marc_app_theme_v1',
+      QUOTES: 'marc_app_quotes_v1',
+      STOCK: 'marc_app_stock_v1',
+      SERVICES: 'marc_app_services_v1'
+    };
+
+    let isGstEnabled = false;
+    let quoteItems = [
+      { name: '2MP HD Dome Camera (UNV/CP Plus)', price: 1150, qty: 4 },
+      { name: '4 Channel HD DVR (1080p)', price: 3200, qty: 1 },
+      { name: '1TB Surveillance Hard Disk', price: 3800, qty: 1 },
+      { name: 'Camera Installation & Configuration', price: 400, qty: 4 }
+    ];
+
+    // ==================== AUTHENTICATION ====================
+    function getCredentials() {
+      const saved = localStorage.getItem(STORAGE_KEYS.AUTH);
+      return saved ? JSON.parse(saved) : { id: 'marc', pass: '1234' };
+    }
+
+    function initAuth() {
+      const unlocked = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+      if (unlocked === 'true') {
+        document.getElementById('authOverlay').classList.add('hidden');
+      }
+    }
+
+    function switchAuthTab(mode) {
+      const loginForm = document.getElementById('loginForm');
+      const setupForm = document.getElementById('setupForm');
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabSetup = document.getElementById('tabSetupBtn');
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        setupForm.classList.add('hidden');
+        tabLogin.className = 'py-3 text-teal-700 border-b-2 border-teal-700 bg-white';
+        tabSetup.className = 'py-3 text-slate-500 hover:text-slate-800';
+      } else {
+        loginForm.classList.add('hidden');
+        setupForm.classList.remove('hidden');
+        tabSetup.className = 'py-3 text-amber-700 border-b-2 border-amber-600 bg-white';
+        tabLogin.className = 'py-3 text-slate-500 hover:text-slate-800';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const uid = document.getElementById('loginUserId').value.trim();
+      const pwd = document.getElementById('loginPassword').value;
+      const creds = getCredentials();
+      const err = document.getElementById('loginError');
+
+      if (uid === creds.id && pwd === creds.pass) {
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, 'true');
+        document.getElementById('authOverlay').classList.add('hidden');
+        err.classList.add('hidden');
+        document.getElementById('loginPassword').value = '';
+      } else {
+        err.textContent = 'Invalid User ID or Password!';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function handleSaveCredentials(e) {
+      e.preventDefault();
+      const cur = document.getElementById('curPassword').value;
+      const newId = document.getElementById('newUserId').value.trim();
+      const newPass = document.getElementById('newPassword').value;
+      const creds = getCredentials();
+      const msg = document.getElementById('setupMsg');
+
+      if (cur !== creds.pass) {
+        msg.textContent = 'Current password is incorrect!';
+        msg.className = 'text-xs font-semibold text-rose-600';
+        msg.classList.remove('hidden');
+        return;
+      }
+      if (newId.length < 2 || newPass.length < 3) {
+        msg.textContent = 'ID min 2 chars & Password min 3 chars required.';
+        msg.className = 'text-xs font-semibold text-rose-600';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({ id: newId, pass: newPass }));
+      msg.textContent = 'New ID & Password saved! Logging in...';
+      msg.className = 'text-xs font-semibold text-emerald-600';
+      msg.classList.remove('hidden');
+
+      setTimeout(() => {
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, 'true');
+        document.getElementById('authOverlay').classList.add('hidden');
+        switchAuthTab('login');
+        msg.classList.add('hidden');
+      }, 900);
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+      document.getElementById('authOverlay').classList.remove('hidden');
+      switchAuthTab('login');
+    }
+
+    function openChangeCredModal() {
+      document.getElementById('authOverlay').classList.remove('hidden');
+      switchAuthTab('setup');
+    }
+
+    // ==================== THEME & NAVIGATION ====================
+    function setTheme(themeClass) {
+      document.body.className = themeClass === 'default' ? '' : themeClass;
+      localStorage.setItem(STORAGE_KEYS.THEME, themeClass);
+    }
+
+    function switchTab(tab) {
+      ['quote', 'stock', 'service'].forEach(t => {
+        document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById('nav-' + t);
+        if (t === tab) {
+          nav.classList.add('active');
+          nav.classList.remove('opacity-75');
+        } else {
+          nav.classList.remove('active');
+          nav.classList.add('opacity-75');
+        }
+      });
+    }
+
+    // ==================== QUOTATION LOGIC ====================
+    function setGstMode(enable) {
+      isGstEnabled = enable;
+      const btnNo = document.getElementById('btnWithoutGst');
+      const btnYes = document.getElementById('btnWithGst');
+      const rateWrap = document.getElementById('gstRateWrap');
+      const gstRow = document.getElementById('qGstRow');
+
+      if (enable) {
+        btnYes.style.backgroundColor = 'var(--primary)';
+        btnYes.style.color = '#fff';
+        btnNo.style.backgroundColor = 'transparent';
+        btnNo.style.color = 'var(--text-main)';
+        rateWrap.classList.remove('hidden');
+        gstRow.classList.remove('hidden');
+      } else {
+        btnNo.style.backgroundColor = 'var(--primary)';
+        btnNo.style.color = '#fff';
+        btnYes.style.backgroundColor = 'transparent';
+        btnYes.style.color = 'var(--text-main)';
+        rateWrap.classList.add('hidden');
+        gstRow.classList.add('hidden');
+      }
+      renderQuoteItems();
+    }
+
+    function addPresetItem(name, price) {
+      const existing = quoteItems.find(i => i.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        quoteItems.push({ name, price, qty: 1 });
+      }
+      renderQuoteItems();
+    }
+
+    function addEmptyItem() {
+      quoteItems.push({ name: '', price: 0, qty: 1 });
+      renderQuoteItems();
+    }
+
+    function updateItem(idx, field, val) {
+      if (field === 'name') quoteItems[idx].name = val;
+      if (field === 'price') quoteItems[idx].price = parseFloat(val) || 0;
+      if (field === 'qty') quoteItems[idx].qty = parseInt(val) || 0;
+      renderQuoteItems(true);
+    }
+
+    function removeItem(idx) {
+      quoteItems.splice(idx, 1);
+      renderQuoteItems();
+    }
+
+    function calculateTotals() {
+      const sub = quoteItems.reduce((acc, it) => acc + (it.price * it.qty), 0);
+      const gstRate = isGstEnabled ? (parseFloat(document.getElementById('qGstRate').value) || 0) : 0;
+      const gstAmt = (sub * gstRate) / 100;
+      const grand = sub + gstAmt;
+      return { sub, gstRate, gstAmt, grand };
+    }
+
+    function renderQuoteItems(skipInputRebuild = false) {
+      const container = document.getElementById('quoteItemsContainer');
+      if (!skipInputRebuild) {
+        container.innerHTML = quoteItems.map((item, idx) => `
+          <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border-col); background-color: var(--bg-main);">
+            <div class="flex items-center gap-2">
+              <input type="text" value="${item.name.replace(/"/g, '&quot;')}" placeholder="Item description"
+                oninput="updateItem(${idx}, 'name', this.value)" class="input-field !bg-white !text-slate-900 !py-1.5 text-xs font-semibold" />
+              <button onclick="removeItem(${idx})" class="text-rose-500 hover:text-rose-700 px-1.5"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="opacity-70">₹</span>
+                <input type="number" value="${item.price}" oninput="updateItem(${idx}, 'price', this.value)"
+                  class="input-field !w-24 !bg-white !text-slate-900 !py-1 text-xs font-bold" />
+                <span class="font-bold">×</span>
+                <input type="number" value="${item.qty}" oninput="updateItem(${idx}, 'qty', this.value)"
+                  class="input-field !w-14 !bg-white !text-slate-900 !py-1 text-center text-xs font-bold" />
+              </div>
+              <div class="font-extrabold text-sm" id="rowTotal-${idx}" style="color: var(--primary);">
+                = ₹${(item.price * item.qty).toLocaleString('en-IN')}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        quoteItems.forEach((item, idx) => {
+          const el = document.getElementById(`rowTotal-${idx}`);
+          if (el) el.textContent = `= ₹${(item.price * item.qty).toLocaleString('en-IN')}`;
+        });
+      }
+
+      const { sub, gstRate, gstAmt, grand } = calculateTotals();
+      document.getElementById('qSubTotal').textContent = '₹' + sub.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById('qGstLabel').textContent = `GST (${gstRate}%):`;
+      document.getElementById('qGstAmount').textContent = '₹' + gstAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById('qGrandTotal').textContent = '₹' + grand.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    }
+
+    function getThemeRGB() {
+      const style = getComputedStyle(document.body);
+      return [
+        parseInt(style.getPropertyValue('--pdf-r')) || 15,
+        parseInt(style.getPropertyValue('--pdf-g')) || 118,
+        parseInt(style.getPropertyValue('--pdf-b')) || 110
+      ];
+    }
+
+    async function generateQuotePDF(action) {
+      const custName = document.getElementById('qCustName').value.trim() || 'Valued Customer';
+      const custPhone = document.getElementById('qCustPhone').value.trim();
+      const custAddr = document.getElementById('qCustAddr').value.trim();
+      const quoteNo = document.getElementById('quoteNoBadge').textContent;
+      const dateStr = new Date().toLocaleDateString('en-IN');
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const [r, g, b] = getThemeRGB();
+
+      // Header Banner
+      doc.setFillColor(r, g, b);
+      doc.rect(0, 0, 210, 36, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(17);
+      doc.setFont('helvetica', 'bold');
+      doc.text('MARC CCTV SECURITY & COMPUTER', 14, 15);
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Abhay Shopping Centre, Opp. D.S.P. Bungalow, Tinbatti, Jamnagar - 361001', 14, 22);
+      doc.text('Mobile: +91 91065 77751 / +91 98985 61344 | Sales • Installation • AMC & Repair', 14, 28);
+
+      // Quote Meta & Customer Details
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.text(isGstEnabled ? 'TAX QUOTATION (WITH GST)' : 'QUOTATION / ESTIMATE (WITHOUT GST)', 14, 46);
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Quotation No: ${quoteNo}`, 150, 46);
+      doc.text(`Date: ${dateStr}`, 150, 52);
+
+      doc.setFont('helvetica', 'bold');
+      doc.text(`To: ${custName}`, 14, 55);
+      doc.setFont('helvetica', 'normal');
+      if (custPhone) doc.text(`Mobile: ${custPhone}`, 14, 61);
+      if (custAddr) doc.text(`Address/Note: ${custAddr}`, 14, 67);
+
+      // Items Table
+      const rows = quoteItems.filter(i => i.name.trim()).map((it, i) => [
+        i + 1,
+        it.name,
+        `Rs. ${it.price.toLocaleString('en-IN')}`,
+        it.qty,
+        `Rs. ${(it.price * it.qty).toLocaleString('en-IN')}`
+      ]);
+
+      const { sub, gstRate, gstAmt, grand } = calculateTotals();
+      rows.push(['', '', '', 'Sub Total', `Rs. ${sub.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`]);
+      if (isGstEnabled) {
+        rows.push(['', '', '', `GST (${gstRate}%)`, `Rs. ${gstAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`]);
+      }
+      rows.push(['', '', '', 'GRAND TOTAL', `Rs. ${grand.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`]);
+
+      doc.autoTable({
+        startY: 74,
+        head: [['#', 'Item Description', 'Price', 'Qty', 'Total']],
+        body: rows,
+        theme: 'grid',
+        headStyles: { fillColor: [r, g, b], textColor: 255, fontStyle: 'bold' },
+        styles: { fontSize: 9.5, cellPadding: 3 },
+        columnStyles: {
+          0: { cellWidth: 12, halign: 'center' },
+          2: { halign: 'right', cellWidth: 30 },
+          3: { halign: 'center', cellWidth: 18 },
+          4: { halign: 'right', cellWidth: 36, fontStyle: 'bold' }
+        }
+      });
+
+      const finalY = doc.lastAutoTable.finalY + 10;
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Terms & Conditions:', 14, finalY);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text('1. Warranty applies as per manufacturer policy against manufacturing defects only.', 14, finalY + 5);
+      doc.text('2. Physical damage, power surge, water damage, or cable cuts are not covered under warranty.', 14, finalY + 10);
+      doc.text('3. 50% advance payment along with confirmed order; balance upon installation completion.', 14, finalY + 15);
+      doc.text('4. Quotation valid for 15 days from the date of issue.', 14, finalY + 20);
+
+      doc.setFont('helvetica', 'bold');
+      doc.text('For, MARC CCTV SECURITY & COMPUTER', 135, finalY + 32);
+
+      const fileName = `Quotation_${custName.replace(/\s+/g, '_')}_${quoteNo}.pdf`;
+
+      if (action === 'download') {
+        doc.save(fileName);
+        return;
+      }
+
+      // WhatsApp PDF Share
+      const pdfBlob = doc.output('blob');
+      const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+      const summaryText = `Hello ${custName},
+Please find attached Quotation (${quoteNo}) from *MARC CCTV SECURITY & COMPUTER*.
+Total Amount: *Rs. ${grand.toLocaleString('en-IN')}* (${isGstEnabled ? 'With GST' : 'Without GST'}).
+Contact: 9106577751`;
+
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({
+            files: [pdfFile],
+            title: fileName,
+            text: summaryText
+          });
+          return;
+        } catch (err) {
+          console.log('Share cancelled/fallback:', err);
+        }
+      }
+
+      // Fallback for Desktop browsers: download PDF + open WhatsApp Web/App
+      doc.save(fileName);
+      const cleanPhone = custPhone.replace(/\D/g, '');
+      const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+      const waUrl = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(summaryText + '
+(PDF downloaded - please attach file)')}`
+        : `https://wa.me/?text=${encodeURIComponent(summaryText + '
+(PDF downloaded - please attach file)')}`;
+      window.open(waUrl, '_blank');
+    }
+
+    function saveQuoteRecord() {
+      const custName = document.getElementById('qCustName').value.trim();
+      if (!custName) { alert('Please enter Customer Name first.'); return; }
+      const { grand } = calculateTotals();
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUOTES) || '[]');
+      const quoteNo = 'QT-' + (101 + list.length);
+      list.unshift({
+        id: Date.now(),
+        quoteNo,
+        custName,
+        custPhone: document.getElementById('qCustPhone').value.trim(),
+        custAddr: document.getElementById('qCustAddr').value.trim(),
+        isGst: isGstEnabled,
+        gstRate: document.getElementById('qGstRate').value,
+        items: JSON.parse(JSON.stringify(quoteItems)),
+        grand,
+        date: new Date().toLocaleDateString('en-IN')
+      });
+      localStorage.setItem(STORAGE_KEYS.QUOTES, JSON.stringify(list));
+      document.getElementById('quoteNoBadge').textContent = 'QT-' + (101 + list.length);
+      renderSavedQuotes();
+      alert('Quotation saved!');
+    }
+
+    function renderSavedQuotes() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUOTES) || '[]');
+      document.getElementById('savedQuotesCount').textContent = `${list.length} saved`;
+      document.getElementById('quoteNoBadge').textContent = 'QT-' + (101 + list.length);
+      const container = document.getElementById('savedQuotesList');
+      if (!list.length) {
+        container.innerHTML = '<p class="opacity-60 text-center py-2">No saved quotations yet.</p>';
+        return;
+      }
+      container.innerHTML = list.map(q => `
+        <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2" style="border-color: var(--border-col);">
+          <div>
+            <div class="font-bold">${q.quoteNo} • ${q.custName}</div>
+            <div class="opacity-70">${q.date} • ${q.isGst ? 'With GST' : 'Without GST'} • <b>₹${q.grand.toLocaleString('en-IN')}</b></div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="loadQuote(${q.id})" class="px-2.5 py-1 rounded-lg btn-primary font-semibold">Load</button>
+            <button onclick="deleteQuote(${q.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadQuote(id) {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUOTES) || '[]');
+      const q = list.find(x => x.id === id);
+      if (!q) return;
+      document.getElementById('qCustName').value = q.custName;
+      document.getElementById('qCustPhone').value = q.custPhone;
+      document.getElementById('qCustAddr').value = q.custAddr;
+      document.getElementById('qGstRate').value = q.gstRate || 18;
+      quoteItems = q.items;
+      setGstMode(q.isGst);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteQuote(id) {
+      let list = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUOTES) || '[]');
+      list = list.filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEYS.QUOTES, JSON.stringify(list));
+      renderSavedQuotes();
+    }
+
+    // ==================== STOCK & SERIAL MANAGEMENT ====================
+    function addStockItem() {
+      const brand = document.getElementById('sBrand').value;
+      const model = document.getElementById('sModel').value.trim();
+      const serial = document.getElementById('sSerial').value.trim();
+      const price = parseFloat(document.getElementById('sPrice').value) || 0;
+
+      if (!model || !serial) {
+        alert('Please enter both Model Name and Serial Number.');
+        return;
+      }
+
+      const stock = JSON.parse(localStorage.getItem(STORAGE_KEYS.STOCK) || '[]');
+      stock.unshift({
+        id: Date.now(),
+        brand,
+        model,
+        serial,
+        price,
+        status: 'In Stock',
+        customer: '',
+        soldDate: ''
+      });
+      localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(stock));
+      document.getElementById('sModel').value = '';
+      document.getElementById('sSerial').value = '';
+      document.getElementById('sPrice').value = '';
+      renderStock();
+    }
+
+    function assignWarranty(id) {
+      const cust = prompt('Enter Customer Name & Mobile to assign warranty:');
+      if (!cust) return;
+      const stock = JSON.parse(localStorage.getItem(STORAGE_KEYS.STOCK) || '[]');
+      const item = stock.find(s => s.id === id);
+      if (item) {
+        item.status = 'Sold / Installed';
+        item.customer = cust;
+        item.soldDate = new Date().toLocaleDateString('en-IN');
+        localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(stock));
+        renderStock();
+      }
+    }
+
+    function deleteStock(id) {
+      let stock = JSON.parse(localStorage.getItem(STORAGE_KEYS.STOCK) || '[]');
+      stock = stock.filter(s => s.id !== id);
+      localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(stock));
+      renderStock();
+    }
+
+    function renderStock() {
+      const stock = JSON.parse(localStorage.getItem(STORAGE_KEYS.STOCK) || '[]');
+      const query = document.getElementById('stockSearch').value.toLowerCase();
+      const inStockCount = stock.filter(s => s.status === 'In Stock').length;
+      document.getElementById('stockStats').textContent = `${inStockCount} In Stock / ${stock.length} Total`;
+
+      const filtered = stock.filter(s =>
+        s.brand.toLowerCase().includes(query) ||
+        s.model.toLowerCase().includes(query) ||
+        s.serial.toLowerCase().includes(query) ||
+        (s.customer && s.customer.toLowerCase().includes(query))
+      );
+
+      const container = document.getElementById('stockList');
+      if (!filtered.length) {
+        container.innerHTML = '<p class="text-xs opacity-60 text-center py-3">No matching stock/serial records found.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => `
+        <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs" style="border-color: var(--border-col);">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800">${s.brand}</span>
+              <span class="font-bold text-sm">${s.model}</span>
+            </div>
+            <div class="font-mono font-semibold" style="color: var(--primary);">S/N: ${s.serial}</div>
+            <div class="opacity-75">Price: ₹${s.price.toLocaleString('en-IN')} ${s.customer ? `• Sold to: <b>${s.customer}</b> (${s.soldDate})` : ''}</div>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            ${s.status === 'In Stock'
+              ? `<button onclick="assignWarranty(${s.id})" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white font-bold">Assign / Sell</button>`
+              : `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">Active Warranty</span>`
+            }
+            <button onclick="deleteStock(${s.id})" class="px-2 py-1.5 rounded-lg bg-rose-100 text-rose-700"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== SERVICE MANAGEMENT ====================
+    function addServiceTicket() {
+      const name = document.getElementById('srvName').value.trim();
+      const phone = document.getElementById('srvPhone').value.trim();
+      const type = document.getElementById('srvType').value;
+      const charge = parseFloat(document.getElementById('srvCharge').value) || 0;
+      const issue = document.getElementById('srvIssue').value.trim();
+
+      if (!name || !issue) {
+        alert('Please enter Customer Name and Issue description.');
+        return;
+      }
+
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SERVICES) || '[]');
+      list.unshift({
+        id: Date.now(),
+        ticketNo: 'SRV-' + (201 + list.length),
+        name,
+        phone,
+        type,
+        charge,
+        issue,
+        status: 'Pending',
+        date: new Date().toLocaleDateString('en-IN')
+      });
+      localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(list));
+      document.getElementById('srvName').value = '';
+      document.getElementById('srvPhone').value = '';
+      document.getElementById('srvCharge').value = '';
+      document.getElementById('srvIssue').value = '';
+      renderServices();
+    }
+
+    function updateServiceStatus(id, newStatus) {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SERVICES) || '[]');
+      const item = list.find(x => x.id === id);
+      if (item) {
+        item.status = newStatus;
+        localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(list));
+        renderServices();
+      }
+    }
+
+    function deleteService(id) {
+      let list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SERVICES) || '[]');
+      list = list.filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(list));
+      renderServices();
+    }
+
+    function renderServices() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SERVICES) || '[]');
+      const filter = document.getElementById('srvFilter').value;
+      const filtered = filter === 'ALL' ? list : list.filter(x => x.status === filter);
+
+      const container = document.getElementById('serviceList');
+      if (!filtered.length) {
+        container.innerHTML = '<p class="text-xs opacity-60 text-center py-3">No service tickets found.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const badgeCol = s.status === 'Completed' ? 'bg-emerald-100 text-emerald-800'
+          : s.status === 'In Progress' ? 'bg-amber-100 text-amber-800'
+          : 'bg-rose-100 text-rose-800';
+        const cleanPhone = (s.phone || '').replace(/\D/g, '');
+        const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+        const waMsg = encodeURIComponent(`Hello ${s.name}, update from MARC CCTV SECURITY & COMPUTER (${s.ticketNo} - ${s.type}): Status is *${s.status}*. Charge: Rs.${s.charge}.`);
+
+        return `
+          <div class="p-3 rounded-xl border space-y-2 text-xs" style="border-color: var(--border-col);">
+            <div class="flex items-center justify-between">
+              <span class="font-bold">${s.ticketNo} • ${s.name} (${s.type})</span>
+              <span class="px-2 py-0.5 rounded-full font-bold ${badgeCol}">${s.status}</span>
+            </div>
+            <p class="opacity-85">${s.issue}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t" style="border-color: var(--border-col);">
+              <span class="font-bold">Est: ₹${s.charge} • ${s.date}</span>
+              <div class="flex items-center gap-1.5">
+                <select onchange="updateServiceStatus(${s.id}, this.value)" class="border rounded px-1.5 py-1 text-xs bg-white text-slate-900">
+                  <option value="Pending" ${s.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="In Progress" ${s.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                  <option value="Completed" ${s.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                </select>
+                ${s.phone ? `<a href="tel:${s.phone}" class="px-2 py-1 rounded bg-sky-600 text-white"><i class="fa-solid fa-phone"></i></a>` : ''}
+                ${waPhone ? `<a href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" class="px-2 py-1 rounded bg-emerald-600 text-white"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                <button onclick="deleteService(${s.id})" class="px-2 py-1 rounded bg-rose-100 text-rose-700"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== INITIALIZE ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme) setTheme(savedTheme);
+      initAuth();
+      setGstMode(false);
+      renderSavedQuotes();
+      renderStock();
+      renderServices();
+    });
+  </script>
+</body>
+</html>
